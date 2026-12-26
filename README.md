@@ -1,162 +1,166 @@
 # Mac Clipboard
 
-<p align="center">
-  <img src="Resources/AppIcon.png" alt="MacClipboard 应用图标" width="180">
-</p>
-
-一个轻量、私密、在本机运行的 macOS 菜单栏剪贴板历史工具。
-
-它会记录你复制过的纯文本，通过菜单栏或全局快捷键快速搜索并再次复制。当前版本没有账号、云同步、遥测或网络请求。
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
 <p align="center">
-  <img src="image.png" alt="MacClipboard 剪贴板历史界面" width="560">
+  <img src="Resources/AppIcon.png" alt="MacClipboard app icon" width="180">
 </p>
 
-## 功能
+MacClipboard is a lightweight clipboard history manager that runs locally in the macOS menu bar.
 
-- 自动监听 macOS 系统剪贴板中的纯文本和图片（PNG/TIFF，例如截图或浏览器中复制的图片；单张超过 20 MB 时跳过）。
-- 点击菜单栏剪贴板图标或使用全局快捷键打开历史，默认快捷键为 `⌘⇧V`。
-- 支持在设置中录制自定义全局快捷键，修改后立即生效。
-- 支持点击搜索框筛选、点击复制和上下键切换候选项；当前选中项会展开显示更多正文，面板打开时不会成为 Key Window，也不会移动原输入焦点。
-- 历史记录和收藏夹使用两个 Tab；右键可收藏或取消收藏，左右键可切换 Tab。
-- 图片条目显示缩略图，选中时展开大图预览；再次复制会还原为剪贴板图片。
-- 打开面板前会记住原应用的可编辑输入光标；按回车复制当前候选项并恢复该光标，然后自动粘贴。
-- 自动去重；重复内容（文本按内容、图片按数据指纹）会移动到列表顶部。
-- 支持单条删除、全部清空和暂停监听。
-- 历史上限可设置为 25、50、100、200 或 500 条。
-- 仅在本机保存历史：文本存于 JSON 文件，图片以 PNG 文件保存在同目录的 `images/` 子目录。
+Search and reuse text and images you’ve copied from any app. Open your history from the menu bar or with a global shortcut. MacClipboard has no accounts, cloud sync, telemetry, or network requests.
 
-当前版本暂不记录文件、富文本或 HTML。
+<p align="center">
+  <img src="image.png" alt="MacClipboard history panel" width="560">
+</p>
 
-## 系统要求
+## Features
 
-- macOS 13 或更高版本
+- Save plain text and PNG or TIFF images, including screenshots and images copied from a browser. MacClipboard keeps the first 100,000 characters of each text item and skips images larger than 20 MB in PNG format.
+- Open your history with the clipboard icon in the menu bar or press `⌘⇧V`.
+- Record a custom global shortcut in Settings. Changes take effect immediately.
+- Open the panel without taking focus away from your app. Click the search field to filter items, use the up and down arrows to expand the selected preview, or click an item to copy it.
+- Switch between History and Favorites with the left and right arrows. Right-click an item to add it to or remove it from Favorites.
+- Browse image thumbnails, select one for a larger preview, and copy it back to the clipboard as an image.
+- Press Return to copy the selected item and try to paste it into the previous app. To paste any of the first ten results directly, use the modifier chosen in Settings with `1` through `9` or `0`.
+- Duplicates move to the top of the list. MacClipboard compares text by content and images by a fingerprint of their data.
+- Delete individual items, clear your history, or pause monitoring.
+- Keep up to 25, 50, 100, 200, or 500 items.
+- Store everything locally, with text in JSON files and PNG images in the adjacent `images/` directory.
+
+MacClipboard does not preserve files, rich text, or HTML.
+
+## Requirements
+
+- macOS 13 or later
 - Apple Command Line Tools
 - Swift 6
 
-使用脚本构建不需要安装完整 Xcode。
+The build scripts work without a full Xcode installation.
 
-## 快速开始
+## Quick start
 
-从源码直接运行：
+Run the app from source at the repository root.
 
 ```bash
 ./Scripts/run.sh
 ```
 
-启动后应用只出现在菜单栏，不会显示 Dock 图标。复制一段文本，再点击菜单栏图标或按默认快捷键 `⌘⇧V` 查看历史。
+MacClipboard appears in the menu bar and stays out of the Dock. Copy some text, then click the clipboard icon or press `⌘⇧V` to see your history.
 
-## 构建本地应用
+## Build the app locally
 
 ```bash
 ./Scripts/build-app.sh
 open dist/MacClipboard.app
 ```
 
-构建结果位于：
+The script creates the app at the path below. For everyday use, copy it to `/Applications` or `~/Applications`, then launch it and grant permissions from that location.
 
 ```text
 dist/MacClipboard.app
 ```
 
-脚本执行 Swift Release 构建，组装标准 macOS app bundle，并使用 ad-hoc 签名供本机运行。`dist/` 和 `.build/` 已被 Git 忽略，不会提交到仓库。
+The script builds the Swift package in release mode, assembles a standard macOS app bundle, and applies an ad hoc signature for local use. Git ignores both `dist/` and `.build/`.
 
-如果 macOS 首次打开时阻止应用，可在“系统设置 → 隐私与安全性”中确认打开。
+If macOS blocks the first launch, you can approve the app in System Settings → Privacy & Security.
 
-“回车后自动粘贴”需要 macOS 辅助功能权限。首次使用时系统会提示授权；不授权时回车仍会把内容复制到剪贴板，只是不自动填入原应用。
+Pasting with Return requires Accessibility permission. macOS prompts you the first time you try it. Without permission, Return still copies the item to the clipboard.
 
-开发脚本使用 ad-hoc 签名；重新构建会改变代码身份并令旧的辅助功能授权失效。完成构建后，需要在“系统设置 → 隐私与安全性 → 辅助功能”中删除旧条目并重新添加当前 `dist/MacClipboard.app`。正式开发者签名不会有这个反复授权问题。
+With ad hoc signing, a rebuild that changes the executable can invalidate an existing permission. After the final build and installation, open System Settings → Privacy & Security → Accessibility. Remove the old entry and add the copy you run. If you run the build directly, select `dist/MacClipboard.app`. Signing with a stable developer identity usually avoids repeated prompts.
 
-## 使用方法
+## Usage
 
-1. 启动 MacClipboard。
-2. 在任意应用中复制文本。
-3. 按全局快捷键（默认 `⌘⇧V`）或点击菜单栏剪贴板图标。
-4. 输入关键词筛选历史。
-5. 按上下键移动候选项，按回车复制并填入原应用的输入光标；也可以直接点击某一条，仅复制到剪贴板。
+1. Launch MacClipboard.
+2. Copy text or an image in any app, then place the cursor where you want to paste.
+3. Press the global shortcut (default `⌘⇧V`) or click the clipboard icon in the menu bar.
+4. To filter your history, click the search field and type a keyword.
+5. Use the up and down arrows to select an item. Press Return to copy it and try to paste it into the previous app. Click an item to copy it without pasting, or press `Esc` to close the panel.
 
-面板设置中可以查看或请求辅助功能权限、录制新的全局快捷键、恢复默认快捷键、调整历史数量、暂停监听或清空全部历史。
+In the panel’s Settings, you can check or request Accessibility permission, record a new global shortcut, restore the default shortcut, adjust the history limit, pause monitoring, or clear your history.
 
-## 架构概览
+## Architecture
 
 ```text
 NSPasteboard
-    ↓ changeCount polling
+    ↓ poll changeCount every 0.5 seconds
 ClipboardStore
-    ├── ClipboardHistoryRules → 去重、排序、数量限制
-    ├── HistoryPersistence    → 本地 JSON
-    └── SwiftUI Views         → 搜索、复制、删除、设置
+    ├── ClipboardHistoryRules → deduplication, ordering, and history limits
+    ├── HistoryPersistence    → local JSON and PNG files
+    └── SwiftUI Views         → search, copy, delete, and settings
 
-StatusBarController → NSStatusItem + 不成为 Key Window 的 NSPanel
-GlobalHotKey        → 可持久化、运行时重新注册的全局快捷键
-PanelCommandRouter  → 面板显示期间用临时热键处理上下、回车和 Esc
-FocusedInputPaster  → 回车时等待原应用回到前台并发送一次 ⌘V
+StatusBarController → NSStatusItem and an NSPanel that opens without taking focus
+GlobalHotKey        → saves the global shortcut and registers changes at runtime
+PanelCommandRouter  → handles arrow keys, Return, Esc, and number shortcuts while the panel is open
+FocusedInputPaster  → waits for the previous app to return to the foreground and sends ⌘V once
 ```
 
-Swift Package 包含三个 target：
+The Swift package has three targets.
 
-| Target | 职责 |
+| Target | Responsibility |
 | --- | --- |
-| `MacClipboardCore` | 不依赖 UI 的数据模型和历史规则 |
-| `MacClipboard` | SwiftUI/AppKit 菜单栏应用 |
-| `MacClipboardSelfTests` | 无需 XCTest 的核心逻辑自检 |
+| `MacClipboardCore` | Data models and history rules independent of the UI |
+| `MacClipboard` | SwiftUI and AppKit menu bar app |
+| `MacClipboardSelfTests` | Core logic checks that run without XCTest |
 
-更详细的目录结构、维护约束和验证清单见 [AGENTS.md](AGENTS.md)。
+See [AGENTS.md](AGENTS.md) for the directory layout, maintenance guidelines, and verification checklist.
 
-## 自检与开发验证
+## Self-tests and development checks
 
-运行核心逻辑自检：
+Run the core logic checks from the repository root.
 
 ```bash
 ./Scripts/self-test.sh
 ```
 
-当前自检覆盖：
+The self-tests cover the following behaviors.
 
-- 新内容插入顶部和历史数量限制。
-- 重复内容去重并保留稳定 ID。
-- 忽略空白剪贴板内容。
-- 候选项上下移动、初始选择和边界选择。
+- Inserting new items at the top and enforcing the history limit.
+- Removing duplicates while preserving stable IDs.
+- Ignoring blank clipboard entries.
+- Moving the selection up and down, including initial selection and list boundaries.
+- Tracking source apps, reading older history files, checking image fingerprints and image metadata round trips, and adding or removing favorites.
 
-完整验证：
+Use these commands to check the core logic, app build, property list, signature, and Git diff.
 
 ```bash
 ./Scripts/self-test.sh
 ./Scripts/build-app.sh
 plutil -lint Resources/Info.plist
 codesign --verify --deep --strict dist/MacClipboard.app
+git diff --check
 ```
 
-## 本地数据与隐私
+## Local data and privacy
 
-历史文件位于：
+MacClipboard saves history in the following file.
 
 ```text
 ~/Library/Application Support/MacClipboard/history.json
 ```
 
-收藏夹单独保存在同一目录的 `favorites.json`，清空普通历史不会删除收藏内容。图片以 PNG 文件保存在同目录的 `images/` 子目录，删除条目或超出历史上限时自动清理未引用的文件。
+Favorites are stored separately in `favorites.json` in the same directory. Clearing history keeps your favorites. MacClipboard saves PNG files in the `images/` subdirectory and removes unreferenced images when you delete items or exceed the history limit.
 
-剪贴板管理器在运行期间能够读取复制的文本和图片。复制密码、Token 等敏感内容前，可以在设置中暂停监听；也可以随时清空历史。
+While monitoring is active, MacClipboard reads copied text and images and records the foreground app’s name and identifier when available. Pause monitoring in Settings before copying passwords, tokens, or other sensitive information. **Copy something harmless before resuming** because MacClipboard reads the current clipboard as soon as monitoring starts. You can clear your history at any time.
 
-MacClipboard 当前不会连接网络或上传数据。删除本地历史文件不会影响系统剪贴板。
+MacClipboard makes no network connections and uploads no data. Deleting the local history file leaves the system clipboard unchanged.
 
-辅助功能权限仅用于判断原应用的焦点是否为可编辑文本，以及向该应用发送一次 `⌘V`。MacClipboard 不会通过辅助功能接口读取或记录输入框正文。
+Automatic pasting requires Accessibility permission. MacClipboard remembers which app was active when you opened the panel and sends `⌘V` once when that app is in the foreground. It never reads or records text field contents through the Accessibility API.
 
-## 项目结构
+## Project layout
 
 ```text
-Resources/                  App bundle 配置
-Scripts/                    运行、自检和构建脚本
-Sources/MacClipboardCore/   纯 Swift 核心规则
-Sources/MacClipboard/       macOS 应用、服务和界面
-Sources/MacClipboardSelfTests/  核心自检入口
-Package.swift               SwiftPM 配置
+Resources/                      App bundle configuration and icons
+Scripts/                        Run, self-test, and build scripts
+Sources/MacClipboardCore/       Pure Swift history rules
+Sources/MacClipboard/           macOS app, services, and views
+Sources/MacClipboardSelfTests/  Self-test entry point
+Package.swift                   SwiftPM manifest
 ```
 
-## 已知限制
+## Known limitations
 
-- 支持纯文本和 PNG/TIFF 图片；不支持文件、富文本或 HTML。
-- 回车自动填入依赖目标应用正确提供 macOS 辅助功能文本属性；不支持时内容仍会保留在剪贴板中。
-- 重新登录后不会自动启动，需要手动打开应用。
-- 本地历史当前为明文 JSON 和 PNG 图片文件，请勿把历史数据提交或分享。
+- Only plain text and PNG or TIFF images are supported. Files, rich text, and HTML are unsupported.
+- Automatic pasting can fail if the previous app takes too long to return to the foreground or the focused control cannot accept a paste. The item stays on the clipboard.
+- MacClipboard does not start automatically at login. Launch it manually after signing in.
+- Local history consists of unencrypted JSON and PNG files. Keep these files out of commits and avoid sharing them.
